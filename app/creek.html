@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="creek.css">
 </head>
 <body class="data">
-<header class="test-bar"><nav aria-label="Pages"><a href="./">My address</a><a href="creek.html" aria-current="page">Creek data</a><a href="stations.html">All stations</a></nav><p>Test version. In a storm, follow the City and <a href="https://alertscc.org">AlertSCC</a>, not this page.</p></header>
+<header class="test-bar"><nav aria-label="Pages"><a href="./">My address</a><a href="creek.html" aria-current="page">Creek data</a><a href="stations.html">All stations</a><a href="how.html">How it floods</a></nav><p>Test version. In a storm, follow the City and <a href="https://alertscc.org">AlertSCC</a>, not this page.</p></header>
 <main>
   <section class="height" aria-labelledby="title">
     <h1 id="title">How high is the creek?</h1>
@@ -40,6 +40,9 @@
     <h3>How far off, by hours ahead</h3>
     <div class="plot" id="miss"></div>
     <p class="hint" id="miss-note"></p>
+    <h3>The four biggest floods</h3>
+    <p>Our model runs low on the worst floods, even when it knows the rain that fell. Each line comes from a version that never saw that winter.</p>
+    <div class="plot" id="floods"></div>
     <h3 id="record-title">The day before each storm</h3>
     <p id="record-text"></p>
     <div class="plot" id="record"></div>

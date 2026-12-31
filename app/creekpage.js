@@ -1,12 +1,12 @@
 import { PT, cfs, day, clock } from "./creek.js";
 import * as F from "./feeds.js";
-import { heightChart, stripChart, versusChart, missChart, bankChart, recordChart, peaksChart } from "./plots.js";
+import { heightChart, stripChart, versusChart, missChart, floodsChart, bankChart, recordChart, peaksChart } from "./plots.js";
 
 const $ = (id) => document.getElementById(id), H = 3600e3, OVER = 6700, KEY = ["WAVC1", "CHJC1", "SFCC1"], S = Object.fromEntries(F.SITES.map((s) => [s.id, s]));
 const tag = (n, t, a = {}) => { const e = document.createElement(n); if (t != null) e.append(...[t].flat()); for (const k in a) k === "class" ? (e.className = a[k]) : e.setAttribute(k, a[k]); return e; };
 const ft = (v) => `${v.toFixed(1)} ft`, val = (s, v) => (v == null ? "" : s.unit === "ft" ? ft(v) : `${cfs(v)} cfs`);
 const K = await fetch("data/creek.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { $("say").className = "say alert"; $("say").textContent = "This page didn't finish loading. Don't assume the creek is calm. Check your connection and reload."; throw e; });
-const sites = {}, failed = new Set(); let ahead = null, aheadDone = false, model = null, modelDone = false, pick = "WAVC1", back = 7, close = false, P = null, storm = 0, before = 24, tideDone = false;
+const sites = {}, failed = new Set(); let ahead = null, aheadDone = false, model = null, modelDone = false, pick = "WAVC1", back = 7, close = false, P = null, storm = 0, before = 24, tideDone = false, fourFloods = null;
 
 /* what each gauge's levels mean */
 const LINES = {
@@ -96,7 +96,7 @@ $("back").onclick = (e) => { if (e.target.dataset.days) { back = +e.target.datas
 const worst = [...K.record].filter((r) => r.said24).sort((a, b) => b.was / b.said24 - a.was / a.said24), big = worst.filter((r) => r.was >= 2000), low = big.filter((r) => r.was > 1.5 * r.said24).length;
 function still() {
   const top = Math.max(...(sites.SFCC1?.points || []).map((p) => p.q || 0)), end = K.peaks.at(-1); if (top > end[1]) { const p = sites.SFCC1.points.find((x) => x.q === top); K.peaks[K.peaks.length - 1] = [end[0], Math.round(top), new Date(p.t - 8 * H).toISOString().slice(0, 10)]; }
-  recordChart($("record"), [...K.record].reverse()); peaksChart($("peaks"), K.peaks, OVER);
+  recordChart($("record"), [...K.record].reverse()); peaksChart($("peaks"), K.peaks, OVER); if (fourFloods) floodsChart($("floods"), fourFloods);
   const m = K.record.reduce((a, b) => (b.was > a.was ? b : a)); $("record-text").textContent = `Sometimes very far, and often too low in big storms. On ${new Date(m.day.slice(0, 10) + "T12:00:00-08:00").toLocaleDateString("en-US", { ...PT, month: "long", day: "numeric", year: "numeric" })}, the creek peaked at ${cfs(m.was)} cfs. The day before, NOAA expected ${cfs(m.said24)} and our model ${cfs(m.ours24)}. We replayed both on ${cfs(K.duel.moments)} rainy moments since 2020. In the day before the creek passed 1,000 cfs, NOAA called it ${K.duel.noaa.hit} times in ${K.duel.rises} and our model ${K.duel.ours.hit}. Ours also raised more false alarms, ${K.duel.ours.false} against ${K.duel.noaa.false}. Neither one called a flood over 4,500 cfs ahead of time.`;
   $("record-note").textContent = `What each expected a day ahead, against the peak at Stanford in cubic feet per second (cfs), for storms over 800 cfs with a NOAA forecast on record. Of ${big.length} storms over 2,000 cfs, ${low} came in more than half again as high as NOAA expected. The archive may be missing some forecasts. Our model is replayed with the rain forecast from that day, and never learned from the winter it's shown on.`;
 }
@@ -111,6 +111,7 @@ function versus() {
   missChart($("miss"), d); $("miss-note").textContent = `Average miss in cfs at Stanford, over ${cfs(d.moments)} rainy moments since December 2020. It counts hours when the creek ran over 300 cfs or either forecast said it would. Each winter is scored by a version of our model that never saw it.`;
 }
 $("storm").onchange = (e) => { storm = +e.target.value; if (!P.storms[storm].at[before]) before = +Object.keys(P.storms[storm].at).at(-1); versus(); }; $("before").onclick = (e) => { if (e.target.dataset.h) { before = +e.target.dataset.h; versus(); } };
+fetch("data/floods.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { fourFloods = d; still(); }).catch(() => { $("floods").textContent = "This graph didn't load. Reload the page to see it."; });
 fetch("data/past.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { P = d; storm = d.storms.length - 1; versus(); }).catch(() => { $("versus-text").textContent = "The past storms didn't load. Reload the page to see them."; });
 
 still(); draw(); gauges(); rain();

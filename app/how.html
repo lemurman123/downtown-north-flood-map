@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How San Francisquito Creek floods Downtown North</title>
+<meta name="description" content="Test version. How rain in the hills becomes high water beside Downtown North, where the creek bank is lowest, and which streets flood first.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23fff'/%3E%3Cpath d='M3 1h4v2H3zM3 5h7v2H3zM3 9h4v2H3z'/%3E%3Cpath d='M0 11h16v5H0z' fill='%232c6fb5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="creek.css">
+<link rel="stylesheet" href="how.css">
+</head>
+<body class="data how-page">
+<header class="test-bar"><nav aria-label="Pages"><a href="./">My address</a><a href="creek.html">Creek data</a><a href="stations.html">All stations</a><a href="how.html" aria-current="page">How it floods</a></nav><p>Test version. In a storm, follow the City and <a href="https://alertscc.org">AlertSCC</a>, not this page.</p></header>
+<main>
+  <section class="top">
+    <h1>How the creek floods</h1>
+    <p class="say">Follow the water from rain in the hills to the streets of Downtown North.</p>
+  </section>
+
+  <div class="two">
+    <section aria-labelledby="travel-title">
+      <h2 id="travel-title">Rain in the far hills takes hours longer to arrive</h2>
+      <p id="travel-text" role="status"></p>
+      <div class="hours"><button type="button" class="go" id="play">Play</button><div><input type="range" id="hour" min="0" max="4" step="0.05" value="4" aria-label="Hours after the rain"><div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 hours</span></div></div></div>
+      <div class="plot" id="travel"></div>
+      <p class="hint">Time in the creek only, at the average speed our model found. Water also needs time to run off the hillsides. Rain is uneven too: on December 31, 2022, some parts got 1.6 inches and others 4.2.</p>
+    </section>
+
+    <section aria-labelledby="first-title">
+      <h2 id="first-title">Bear Creek peaks first</h2>
+      <p id="first-text"></p>
+      <div class="controls"><label>Storm <select id="storm"></select></label></div>
+      <div class="plot" id="first"></div>
+      <p class="hint" id="first-note"></p>
+    </section>
+  </div>
+
+  <section class="wide" aria-labelledby="bank-title">
+    <h2 id="bank-title">Downtown North's creek bank gets lower toward Middlefield</h2>
+    <p>Set the creek's flow to see the water rise against the bank, and where it goes if it gets out.</p>
+    <div class="flow">
+      <div class="controls"><div role="group" aria-label="Flows to try" id="sizes"></div></div>
+      <div class="drag"><input type="range" id="flow" min="200" max="9500" step="50" value="7200" aria-label="Creek flow at Stanford, cubic feet per second"><output id="flow-now" for="flow"></output></div>
+    </div>
+    <p id="bank-text" role="status"></p>
+    <div class="plot" id="bank"></div>
+    <p class="hint">The creek from the side, from Alma St to the Middlefield bridge. Banks come from 2020 laser elevation. The water line is our model, set so the bank overflows at about 6,700 cfs, the flow in a 2009 creek study. A debris jam at the bridge would send water out sooner.</p>
+    <details><summary>When each stretch of bank overflows</summary><div class="scroll"><table id="stretches"></table></div></details>
+
+    <h2 id="streets-title">Which streets and buildings flood first</h2>
+    <p id="streets-text" role="status">Loading the street map.</p>
+    <div class="controls"><div role="group" aria-label="What the map shows" id="show"><button type="button" data-show="water" aria-pressed="true">Water at this flow</button><button type="button" data-show="first" aria-pressed="false">Which buildings first</button></div></div>
+    <div class="streets"><canvas id="streets" role="img" aria-label="Map of Downtown North with modeled flood water"></canvas></div>
+    <ul class="swatches" id="swatches"></ul>
+    <p class="hint">Middle estimate of creek overflow only, with no storm drains, rain ponding or floor heights. Our model reaches 55% of the area on the City's map of the February 1998 flood, and that map confirms 56% of the area our model floods. One house can be wrong. <a href="./">Check your address</a> for its low and high estimates. Streets: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+  </section>
+</main>
+<script type="module" src="how.js"></script>
+</body>
+</html>

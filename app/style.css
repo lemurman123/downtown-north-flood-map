@@ -18,6 +18,7 @@ h2 { font-size: 1.375rem; }
 .test-bar { background: var(--ink); color: #fff; padding: .5rem 1.25rem; font-size: .875rem; line-height: 1.35; display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; }
 .test-bar nav { display: flex; gap: 1.25rem; order: -1; font-weight: 600; }
 .test-bar nav a { text-decoration: none; padding-bottom: 1px; border-bottom: 2px solid transparent; }
+@media (max-width: 420px) { .test-bar nav { gap: .85rem; font-size: .8125rem; } }
 .test-bar nav a:hover { border-color: #fff; }
 .test-bar nav [aria-current] { border-color: var(--sign); }
 .test-bar a { color: #fff; }

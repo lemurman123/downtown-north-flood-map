@@ -13,13 +13,15 @@ async function depths(q) {
 }
 const path = (rings, close = true) => { const p = new Path2D(); for (const r of rings) { for (let i = 0; i < r.length; i += 2) i ? p.lineTo(r[i], r[i + 1]) : p.moveTo(r[0], r[1]); if (close) p.closePath(); } return p; };
 
-export async function makeMap(canvas, D, M, { onPick, edge }) {
+/** still: no panning or zooming, so the page scrolls past it. outline: rings drawn as a dashed line. */
+export async function makeMap(canvas, D, M, { onPick, edge = () => 0, still = false, outline = null }) {
   const C = Object.fromEntries(["ink", "land", "street", "roof", "w1", "w2", "w3", "creek", "sign", "enamel", "quiet"].map((k) => [k, css("--" + k)]));
   const layers = await Promise.all(D.flows.map(depths)), { w, h } = layers[0], ramp = [C.w1, C.w2, C.w3].map(rgb);
   const wet = new OffscreenCanvas(w, h), wg = wet.getContext("2d"), pix = wg.createImageData(w, h);
   const covered = path([M.covered]), hood = path([M.hood]), streets = path(M.streets, false), creek = path(M.creek, false), others = path(M.others), homes = M.homes.map((r) => path(r));
-  const g = canvas.getContext("2d"), box = M.covered.reduce((b, v, i) => (i % 2 ? [b[0], Math.min(b[1], v), b[2], Math.max(b[3], v)] : [Math.min(b[0], v), b[1], Math.max(b[2], v), b[3]]), [1e9, 1e9, -1e9, -1e9]);
-  let view = { k: 0.2, x: 0, y: 0 }, flow = 0, chosen = null, raf = 0, dpr = 1, touched = false, over = null;
+  const bounds = (v0, pad = 0) => v0.reduce((b, v, i) => (i % 2 ? [b[0], Math.min(b[1], v - pad), b[2], Math.max(b[3], v + pad)] : [Math.min(b[0], v - pad), b[1], Math.max(b[2], v + pad), b[3]]), [1e9, 1e9, -1e9, -1e9]);
+  const g = canvas.getContext("2d"), all = bounds(M.covered), wetSide = bounds(D.rows.filter((r) => r.first.mid != null).flatMap((r) => M.homes[r.home][0]), 250); // small screens show just the part that floods
+  let view = { k: 0.2, x: 0, y: 0 }, flow = 0, chosen = null, raf = 0, dpr = 1, touched = false, over = null, paint = null; const line = outline && path(outline);
 
   function water() {
     const xs = [D.dry.mid, ...D.flows]; let i = xs.findIndex((x) => flow <= x); if (i < 0) i = xs.length;
@@ -42,14 +44,15 @@ export async function makeMap(canvas, D, M, { onPick, edge }) {
     g.fillStyle = C.land; g.fill(covered);
     g.strokeStyle = C.street; g.lineWidth = 34; g.stroke(streets);
     g.fillStyle = "#dde2da"; g.fill(others);
-    g.imageSmoothingEnabled = k > 0.35; g.drawImage(wet, 0, 0, w * M.cell, h * M.cell);
+    g.imageSmoothingEnabled = k > 0.35; if (!paint) g.drawImage(wet, 0, 0, w * M.cell, h * M.cell);
     g.strokeStyle = C.creek; g.lineWidth = 42; g.stroke(creek);
     homes.forEach((p, i) => {
-      const r = D.byHome[i]?.[0], d = r ? depth(D, r, flow) : 0; g.fillStyle = d >= D.wet ? "#fff" : C.roof; g.fill(p);
-      if (d >= D.wet) { g.strokeStyle = C.w3; g.lineWidth = Math.max(1.2 / k, 3); g.stroke(p); }
+      const r = D.byHome[i]?.[0], d = r ? depth(D, r, flow) : 0; g.fillStyle = paint ? paint(r) : d >= D.wet ? "#fff" : C.roof; g.fill(p);
+      if (d >= D.wet && !paint) { g.strokeStyle = C.w3; g.lineWidth = Math.max(1.2 / k, 3); g.stroke(p); }
       if (i === over && i !== chosen) { g.strokeStyle = C.ink; g.lineWidth = 2 / k; g.stroke(p); }
     });
     if (chosen != null) { g.fillStyle = C.sign; g.fill(homes[chosen]); g.strokeStyle = C.ink; g.lineWidth = 2.5 / k; g.stroke(homes[chosen]); }
+    if (line) { g.strokeStyle = "#c2255c"; g.lineWidth = 2 / k; g.setLineDash([7 / k, 5 / k]); g.stroke(line); g.setLineDash([]); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const used = []; // skip a street name that would sit on top of another
     for (const [t, x, y, a] of M.labels) {
@@ -57,11 +60,11 @@ export async function makeMap(canvas, D, M, { onPick, edge }) {
       if (used.some(([X2, Y2, c2, v2]) => Math.abs(X - X2) < (c + c2) * 0.8 && Math.abs(Y - Y2) < (v + v2) * 0.8)) continue;
       used.push([X, Y, c, v]); label(t, x, y, a, s);
     }
-    if (flow > D.dry.high) { const [x, y] = M.weak, X = x * k + view.x, Y = y * k + view.y; g.fillStyle = C.ink; g.beginPath(); g.arc(X, Y, 5, 0, 7); g.fill(); label("Creek overflows here", x - 78 / k, y - 20 / k, 0, 12.5); }
+    if (flow > D.dry.high || paint) { const [x, y] = M.weak, X = x * k + view.x, Y = y * k + view.y; g.fillStyle = C.ink; g.beginPath(); g.arc(X, Y, 5, 0, 7); g.fill(); label("Creek overflows here", (still ? Math.max(X - 78, 74) - view.x : X - 78 - view.x) / k, y - 20 / k, 0, 12.5); }
   }
   const redraw = () => { raf ||= requestAnimationFrame(draw); };
   function fit() {
-    const W = canvas.width / dpr - edge(), H = canvas.height / dpr, top = Math.min(90, H * 0.16), k = Math.min(W / (box[2] - box[0]), (H - top - 20) / (box[3] - box[1])) * 0.98;
+    const W = canvas.width / dpr - edge(), H = canvas.height / dpr, box = still && W < 600 ? wetSide : all, top = still ? 0 : Math.min(90, H * 0.16), k = Math.min(W / (box[2] - box[0]), (H - top - 20) / (box[3] - box[1])) * 0.98;
     view = { k, x: (W - (box[0] + box[2]) * k) / 2 + 4, y: top + (H - top - (box[1] + box[3]) * k) / 2 };
   }
   function resize() { const r = canvas.getBoundingClientRect(); if (!r.width) return; dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = r.width * dpr; canvas.height = r.height * dpr; if (!touched) fit(); redraw(); }
@@ -76,6 +79,11 @@ export async function makeMap(canvas, D, M, { onPick, edge }) {
     for (const r of [0, 5, 10, 15]) for (let a = 0; a < (r ? 12 : 1); a++) { const i = hit([x + r * Math.cos((a * Math.PI) / 6), y + r * Math.sin((a * Math.PI) / 6)]); if (i >= 0) return i; }
     return -1;
   }
+  if (still) {
+    canvas.addEventListener("pointermove", (e) => { const i = hit(at(e)), n = i < 0 ? null : i; if (n !== over) { over = n; canvas.style.cursor = n == null ? "" : "pointer"; redraw(); } });
+    canvas.addEventListener("click", (e) => { const i = near(at(e)); chosen = i < 0 ? null : i; onPick(i < 0 ? null : D.byHome[i]); redraw(); });
+  } else pan();
+  function pan() {
   const down = new Map(); let moved = 0;
   canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); down.set(e.pointerId, at(e)); if (down.size === 1) moved = 0; });
   canvas.addEventListener("pointermove", (e) => {
@@ -88,10 +96,12 @@ export async function makeMap(canvas, D, M, { onPick, edge }) {
   const up = (e) => { if (down.delete(e.pointerId) && e.type === "pointerup" && moved <= 5) { const i = near(at(e)); if (i >= 0) onPick(D.byHome[i]); } };
   canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), ...at(e)); }, { passive: false });
+  }
   new ResizeObserver(resize).observe(canvas); resize();
 
   return {
     setFlow(q) { flow = q; water(); redraw(); },
+    setPaint(f) { paint = f; redraw(); },
     choose(i) {
       chosen = i; if (i == null) return redraw();
       const m = M.homes[i][0], W = canvas.width / dpr - edge(), H = canvas.height / dpr, a = { ...view }, k = Math.max(view.k, 0.3), b = { k, x: W / 2 - m[0] * k, y: H * 0.54 - m[1] * k }, t0 = performance.now(); touched = true;

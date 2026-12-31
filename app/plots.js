@@ -5,7 +5,7 @@ const NS = "http://www.w3.org/2000/svg", H = 3600e3, INK = "#1a1a1a", BLUE = "#1
 const when = (t, o) => new Date(t).toLocaleString("en-US", { ...PT, ...o }), stamp = (t) => when(t, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const ptHour = (t) => +new Date(t).toLocaleString("en-US", { ...PT, hour: "numeric", hourCycle: "h23" });
 
-function board(host, height, label) {
+export function board(host, height, label) {
   host.replaceChildren(); const W = Math.max(host.clientWidth, 260), svg = document.createElementNS(NS, "svg"), tip = document.createElement("div");
   svg.setAttribute("viewBox", `0 0 ${W} ${height}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label); tip.className = "tip"; tip.hidden = true; host.append(svg, tip);
   const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n); for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; svg.append(e); return e; };
@@ -13,7 +13,7 @@ function board(host, height, label) {
   const at = (e) => { const r = svg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * height]; };
   return { W, svg, el, show, at, hide: () => (tip.hidden = true) };
 }
-const path = (p, x, y) => p.map((q, i) => (i ? "L" : "M") + x(q).toFixed(1) + " " + y(q).toFixed(1)).join("");
+export const path = (p, x, y) => p.map((q, i) => (i ? "L" : "M") + x(q).toFixed(1) + " " + y(q).toFixed(1)).join("");
 
 /** Height before and after now, with the creek's staff gauge standing at "now" as the scale. lines: [{h, text}] */
 export function heightChart(host, { seen, ahead, mine = [], now, back, lines, close, name }) {
@@ -69,7 +69,7 @@ export function bankChart(host, P, waters) {
   svg.addEventListener("pointermove", read); svg.addEventListener("pointerdown", read); svg.addEventListener("pointerleave", () => { hide(); bar.setAttribute("d", ""); });
 }
 
-const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [5, 2, 1].map((k) => k * p).find((k) => k <= v); };
+export const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [5, 2, 1].map((k) => k * p).find((k) => k <= v); };
 const dash = { fill: "none", "stroke-width": 2.25, "stroke-dasharray": "2 5", "stroke-linecap": "round" };
 const nearest = (a, t, gap = 1.5 * H) => { if (!a.length) return null; const b = a.reduce((u, v) => (Math.abs(v.t - t) < Math.abs(u.t - t) ? v : u)); return Math.abs(b.t - t) <= gap ? b : null; };
 
@@ -123,6 +123,22 @@ export function versusChart(host, s, peak) {
   const labels = tops.filter((l) => l.k).map(({ k, ink }) => ({ k, ink, X: x(k.t), Y: y(k.q) - 8 })).sort((u, v) => u.Y - v.Y); labels.forEach((l, i) => { for (const u of labels.slice(0, i)) if (Math.abs(u.X - l.X) < 42 && l.Y - u.Y < 15) l.Y = u.Y + 15; });
   for (const l of labels) { el("circle", { cx: l.X, cy: y(l.k.q), r: 4, fill: l.ink, stroke: "#fff", "stroke-width": 1.5 }); el("text", { x: Math.min(l.X, W - 18), y: l.Y, class: "strong", "text-anchor": "middle" }, cfs(l.k.q)); }
   const bar = el("path", { d: "", stroke: INK }), read = (e) => { const t = Math.round((a + ((at(e)[0] - m.l) / (W - m.l)) * (b - a)) / H) * H; if (t < a || t > b) return; bar.setAttribute("d", `M${x(t)} ${m.t}V${y(0)}`); show(x(t), [stamp(t), ...sets.map(([n, p]) => [n, nearest(p, t, 0.6 * H)]).filter((q) => q[1]).map(([n, q]) => `${n}: ${cfs(q.q)} cfs`)]); };
+  svg.addEventListener("pointermove", read); svg.addEventListener("pointerdown", read); svg.addEventListener("pointerleave", () => { hide(); bar.setAttribute("d", ""); });
+}
+
+/** Four floods side by side on one scale: measured flow, and our model run on the measured rain. */
+export function floodsChart(host, rows) {
+  const slim = host.clientWidth < 640, cols = slim ? 1 : 2, gap = 36, each = slim ? 170 : 200, T = Math.ceil(rows.length / cols) * each + 24, { W, svg, el, show, at, hide } = board(host, T, rows.map((r) => `${when(r.start + 16 * H, { month: "long", year: "numeric" })}: measured ${cfs(Math.max(...r.was))} cfs, model ${cfs(Math.max(...r.model))} cfs`).join(". ")), w = (W - gap * (cols - 1)) / cols, top = 8000, l = 40, x = (i, k, n) => k * (w + gap) + l + (i / (n - 1)) * (w - l), y = (q, j) => 24 + j * each + each - 26 - (q / top) * (each - 62);
+  legend(el, [["Measured", BLUE, {}], ["Our model", OURS, {}]]);
+  const bar = el("path", { d: "", stroke: INK });
+  rows.forEach((r, z) => {
+    const k = z % cols, j = Math.floor(z / cols), n = r.was.length, x0 = k * (w + gap), step = r.step_min * 60e3;
+    el("text", { x: x0, y: 24 + j * each + 18, class: "strong" }, `${when(r.start + 16 * H, { month: "short", year: "numeric" })}: ${cfs(Math.max(...r.was))} cfs measured, ${cfs(Math.max(...r.model))} from our model`);
+    for (const q of [0, 2000, 4000, 6000]) { el("path", { d: `M${x0 + l} ${y(q, j)}H${x0 + w}`, stroke: q ? GRID : "#c9d1c5" }); el("text", { x: x0, y: y(q, j) + 4 }, cfs(q)); }
+    for (let t = Math.ceil(r.start / H) * H; t < r.start + (n - 1) * step; t += H) { const X = x((t - r.start) / step, k, n); if (ptHour(t) % 6 === 0 && X + 36 < x0 + w) { el("path", { d: `M${X} ${y(0, j)}v5`, stroke: "#55605a" }); el("text", { x: X + 3, y: y(0, j) + 16 }, when(t, { hour: "numeric" })); } }
+    for (const [v, ink] of [[r.was, BLUE], [r.model, OURS]]) el("path", { d: path(v.map((q, i) => ({ q, i })).filter((p) => p.q != null), (p) => x(p.i, k, n), (p) => y(p.q, j)), fill: "none", stroke: ink, "stroke-width": 2.25, "stroke-linejoin": "round" });
+  });
+  const read = (e) => { const [X, Y] = at(e), k = Math.min(Math.floor(X / (w + gap / 2)), cols - 1), j = Math.floor((Y - 24) / each), r = rows[j * cols + k]; if (!r || j < 0) return; const n = r.was.length, i = Math.round(((X - k * (w + gap) - l) / (w - l)) * (n - 1)); if (i < 0 || i >= n) return; bar.setAttribute("d", `M${x(i, k, n)} ${y(7400, j)}V${y(0, j)}`); show(x(i, k, n), [stamp(r.start + i * r.step_min * 60e3), `Measured: ${cfs(r.was[i])} cfs`, `Our model: ${cfs(r.model[i])} cfs`]); host.querySelector(".tip").style.top = `${24 + j * each}px`; };
   svg.addEventListener("pointermove", read); svg.addEventListener("pointerdown", read); svg.addEventListener("pointerleave", () => { hide(); bar.setAttribute("d", ""); });
 }
 
