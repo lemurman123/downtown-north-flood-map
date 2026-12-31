@@ -6,6 +6,7 @@ Shows which buildings in Downtown North, Palo Alto, San Francisquito Creek could
 
 - `app/` is the website. Creek readings, forecasts and warnings load live from USGS, NOAA and the National Weather Service.
 - `scripts/update_model.py` runs our creek model on the latest rain and writes `app/data/model.json`. GitHub runs it about three times an hour (`.github/workflows/site.yml`). The page hides our model when its last run is over 3 hours old.
+- `scripts/update_stations.py` runs with it and writes `app/data/stations.json`, the last eight days at every creek, tide and rain station. The page adds NOAA's newest water readings itself every 5 minutes.
 - `data/` holds this winter's readings and the trained model settings.
 
 ## Limits

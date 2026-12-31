@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every creek and rain station near Palo Alto, live</title>
+<meta name="description" content="Test version. Live map and graph of the creek, tide and rain stations around San Francisquito Creek.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23fff'/%3E%3Cpath d='M3 1h4v2H3zM3 5h7v2H3zM3 9h4v2H3z'/%3E%3Cpath d='M0 11h16v5H0z' fill='%232c6fb5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="creek.css">
+<link rel="stylesheet" href="stations.css">
+</head>
+<body class="data stations">
+<header class="test-bar"><nav aria-label="Pages"><a href="./">My address</a><a href="creek.html">Creek data</a><a href="stations.html" aria-current="page">All stations</a></nav><p>Test version. In a storm, follow the City and <a href="https://alertscc.org">AlertSCC</a>, not this page.</p></header>
+<main>
+  <section aria-labelledby="title">
+    <h1 id="title">Every station, live</h1>
+    <p class="say" id="say" role="status">Loading the stations.</p>
+    <p class="how">Press Play or move along the graph to see any moment. Tap a station to pick it out.</p>
+    <div class="controls">
+      <div role="group" aria-label="How far back" id="back"><button type="button" data-hours="12">12 hours</button><button type="button" data-hours="48">2 days</button><button type="button" data-hours="168">7 days</button></div>
+      <div role="group" aria-label="Rain on the map" id="rainspan"><button type="button" data-span="1">Rain past hour</button><button type="button" data-span="24">Rain past 24 hours</button></div>
+    </div>
+    <div class="time"><button type="button" id="play">Play</button><input type="range" id="slide" aria-label="Time shown on the map" step="1"><output id="moment"></output></div>
+    <div class="channels" id="channels"></div>
+    <div class="pair">
+      <div>
+        <div class="plot area" id="area"></div>
+        <p class="hint" id="key"></p>
+      </div>
+      <div>
+        <div class="plot" id="trend"></div>
+        <div class="chips" id="chips" role="group" aria-label="Stations on the graph"></div>
+      </div>
+    </div>
+    <p class="hint" id="note"></p>
+  </section>
+
+  <section class="wide" aria-labelledby="table-title">
+    <h2 id="table-title">All the readings</h2>
+    <div class="scroll"><table id="water"></table></div>
+    <div class="scroll"><table id="rain"></table></div>
+    <p><button type="button" class="save" id="save">Download 8 days of readings (CSV)</button></p>
+    <p class="hint">Water: <a href="https://water.noaa.gov">NOAA</a>, from gauges run by the creek authority, Valley Water and USGS. Rain: Valley Water, and other agencies' gauges collected by <a href="https://mesonet.agron.iastate.edu/">Iowa State University</a>. Readings are live and can be wrong. The <a href="https://www.paloalto.gov/Departments/Public-Works/Engineering-Services/Creek-Monitor-Cam">City's creek monitor</a> also shows the flood basin, Matadero Creek at West Bayshore and Adobe Creek at East Meadow, which don't share live readings.</p>
+  </section>
+</main>
+<script type="module" src="stations.js"></script>
+</body>
+</html>

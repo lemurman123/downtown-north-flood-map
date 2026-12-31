@@ -9,6 +9,7 @@ from functools import partial
 from pathlib import Path
 import numpy as np, pandas as pd
 from floodmap import aorc, fetch, hrrr, live as L, mrms, storms, zonerain as Z
+import update_stations
 
 RAW, H, LIVE = Z.RAW, L.H, Z.RAW.parent / "live"
 HOUR, FIRST, QUARTER = "MultiSensor_QPE_01H_Pass2_00.00", "MultiSensor_QPE_01H_Pass1_00.00", "RadarOnly_QPE_15M_00.00"
@@ -88,6 +89,11 @@ def rain_forecast(now):
     raise RuntimeError("no rain forecast")
 
 
+def stations(fresh):
+    try: update_stations.main(fresh)
+    except Exception as e: print("station file not updated:", type(e).__name__, str(e)[:120], flush=True)
+
+
 def main():
     LIVE.mkdir(exist_ok=True); began = time.time(); now = (pd.Timestamp.now("UTC").tz_localize(None) - 8 * H).floor("15min"); wy = now.year + (now.month >= 10); missing = []
     def attempt(name, job):
@@ -96,6 +102,7 @@ def main():
     with ThreadPoolExecutor(4) as ex:
         jobs = [ex.submit(attempt, "creek flow", lambda: flow(now, wy))] + [ex.submit(attempt, "hill gauges", partial(gauge, g, wy)) for g in storms.RAIN_GAUGES]
         [j.result() for j in jobs]
+    side = ThreadPoolExecutor(1).submit(stations, missing.count("hill gauges") < 3)  # alongside, so a slow station source never holds up the model
     vw = storms.load_rain()
     if missing.count("hill gauges") < 3: vw = vw.reindex(pd.date_range(vw.index[0], max(now, vw.index[-1]), freq="15min")).fillna({c: 0 for c in vw})  # the service leaves zeros out
     missing = sorted(set(missing)); attempt("radar", lambda: radar(now, vw))
@@ -112,7 +119,7 @@ def main():
                 rain=dict(day=round(float(past[now - 24 * H:].sum()), 2), season=round(float(past.sum()), 1), next=round(float(fc[1][now:now + 24 * H].sum()), 2)))
     path = Path("app/data/model.json"); part = path.with_suffix(".part"); part.write_text(json.dumps(data, separators=(",", ":"))); part.replace(path)
     print(f"{now} PST: now {seen:.0f} cfs, highest expected {hourly.max():.0f} at {hourly.idxmax()}; rain {data['rain']}; missing {missing}; {time.time()-began:.0f} s", flush=True)
-    return data
+    side.result(); return data
 
 
 if __name__ == "__main__": main()

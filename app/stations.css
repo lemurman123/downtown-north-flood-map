@@ -1,0 +1,41 @@
+.stations main { max-width: 86rem; }
+.how { margin-top: .5rem; }
+.channels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem 1.75rem; margin: .75rem 0 1.25rem; }
+.channels button { border: 0; background: none; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: .1rem; }
+.channels b { font: 700 1.75rem/1.1 var(--display); }
+.channels strong { font-weight: 600; }
+.channels small { color: var(--quiet); font-size: .8125rem; line-height: 1.35; }
+.channels svg { display: block; width: 100%; margin-top: auto; padding-top: .3rem; }
+.channels strong { align-self: start; }
+.channels [aria-pressed="true"] strong { box-shadow: 0 2px 0 var(--ink); }
+.channels text { font: 600 12px var(--text); fill: var(--ink); }
+
+.time { display: flex; align-items: center; gap: .9rem; margin-top: .75rem; position: sticky; top: 0; z-index: 3; background: var(--enamel); padding: .5rem 0; }
+.time button { border: 0; border-radius: 4px; background: var(--ink); color: #fff; font: 600 1rem var(--text); padding: .6rem 0; width: 5.2rem; cursor: pointer; }
+.time input { flex: 1; min-width: 0; height: 2rem; accent-color: var(--ink); }
+.time output { min-width: 10.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pair { display: grid; gap: 0 2.5rem; }
+.pair > div { min-width: 0; }
+.pair .plot { margin-top: .5rem; }
+
+.area svg { background: #eef1ec; border-radius: 4px; overflow: hidden; }
+.area text { font-size: 12px; }
+.area .station { cursor: pointer; }
+.area .station:focus { outline: none; }
+.area .station:focus-visible .ring { stroke: var(--link); stroke-width: 3; visibility: visible; }
+.area .value { font: 700 14px var(--display); fill: var(--ink); }
+.area .chip { stroke: none; font: 700 12px var(--display); }
+.area .place { font-weight: 500; letter-spacing: .01em; fill: #55605a; stroke: #eef1ec; }
+
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .15rem .9rem; margin-top: .25rem; }
+.chips button { display: flex; align-items: center; gap: .5rem; border: 0; border-radius: 4px; background: none; color: inherit; font: 500 .9375rem var(--text); padding: .4rem .35rem; text-align: left; cursor: pointer; }
+.chips button:hover { background: #f1f5ee; }
+.chips [aria-pressed="true"] { background: #e3e8df; }
+.chips svg { flex: none; }
+.chips b { margin-left: auto; font: 700 1rem var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stations td small.old { color: #8a1c00; }
+.stations #rain td:not(:first-child), .stations #rain th:not(:first-child) { text-align: right; border: 0; border-bottom: 1px solid var(--line); }
+.stations #rain td:first-child, .stations #rain th:first-child { border-bottom: 1px solid var(--line); }
+
+@media (min-width: 1000px) { .pair { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .channels { grid-template-columns: 1fr 1fr; } .time output { min-width: 6.4rem; font-size: .875rem; } .time { gap: .6rem; } .chips { grid-template-columns: 1fr 1fr; } .chips button { font-size: .875rem; } }
