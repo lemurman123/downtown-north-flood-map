@@ -57,8 +57,28 @@ export async function latest(S, now = Date.now()) {
 export function take(S, gauges, now = Date.now()) {
   for (const s of WATER) { const o = gauges.find((g) => g.lid === s.id)?.status?.observed, t = Date.parse(o?.validTime); if (!(o?.primary > -90) || !(t > last(S, s.id, "water")) || t > now + H) continue; const v = o.primary * (/kcfs/i.test(o.primaryUnit) ? 1000 : 1); add(S, s.id, t, s.tide ? v : Math.max(v, 0)); }
 }
+const SHARED = RAIN.filter((s) => !/^\d/.test(s.id)).map((s) => s.id); let asked = 0;
+/** Rain gauges that come from Iowa State's archive: if the site's copy is old, this page asks for the missing hours itself, at most every 20 minutes. */
+export async function lateRain(S, now = Date.now()) {
+  const from = Math.max(Math.min(...SHARED.map((id) => last(S, id, "rain") || now - 24 * H)), now - 48 * H); if (now - from < 0.75 * H || now - asked < H / 3) return; asked = now;
+  const iso = (t) => new Date(t).toISOString().slice(0, 16) + "Z", q = new URLSearchParams([...SHARED.map((g) => ["stations", g]), ["sts", iso(from - 2 * H)], ["ets", iso(now + H)], ["what", "txt"]]);
+  const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/hads.py?${q}`, { signal: AbortSignal.timeout(25000), referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(r.status); addRain(S, await r.text());
+}
+/** Running totals -> rain in each quarter hour, added after each gauge's last value. Resets, glitches and impossible jumps count as nothing. */
+export function addRain(S, text) {
+  const rows = text.trim().split("\n").map((l) => l.split(",")), head = rows.shift() || [], cols = head.map((c, i) => (/^PC/.test(c) ? i : -1)).filter((i) => i > 0); if (head[0] !== "station") return;
+  for (const id of SHARED) {
+    const mine = rows.filter((r) => r[0] === id), c = cols.find((i) => mine.filter((r) => r[i]).length > 1), done = last(S, id, "rain"); if (c == null) continue;
+    let p = mine.filter((r) => r[c]).map((r) => ({ t: Date.parse(r[1].replace(" ", "T") + "Z"), v: +r[c] })).filter((x) => x.v >= 0 && x.t).sort((a, b) => a.t - b.t); p = p.filter((x, i) => !(i && i < p.length - 1 && x.v < p[i - 1].v && p[i + 1].v >= p[i - 1].v));
+    const a = S.rain[id], end = Math.ceil((p.at(-1).t - S.start) / S.step); for (let i = a.length; i <= end; i++) a.push(null); for (let i = Math.max(Math.round((done - S.start) / S.step) + 1, 0); i <= end; i++) if (at(S, i) > p[0].t) a[i] = 0;
+    p.forEach((x, i) => { const d = i ? x.v - p[i - 1].v : 0, k = Math.ceil((x.t - S.start) / S.step); if (d > 0 && d <= 1.5 && at(S, k) > done && a[k] != null) a[k] += d; });
+  }
+}
 /** A newer file replaces the old one, keeping live readings that came in after it. */
-export function carry(old, S) { for (const s of WATER) { const from = last(S, s.id, "water"); for (const p of series(old, s, from + 1, Infinity)) add(S, s.id, p.t, p.v); } return S; }
+export function carry(old, S) { for (const s of WATER) { const from = last(S, s.id, "water"); for (const p of series(old, s, from + 1, Infinity)) add(S, s.id, p.t, p.v); }
+  for (const id of SHARED) { const from = Math.round((last(S, id, "rain") - S.start) / S.step) + 1, move = Math.round((S.start - old.start) / S.step), b = old.rain[id]; for (let i = Math.max(from, 0); i + move < b.length; i++) if (b[i + move] != null) { while (S.rain[id].length <= i) S.rain[id].push(null); S.rain[id][i] = b[i + move]; } }
+  return S;
+}
 export function table(S) {
   const out = [["time_utc", ...WATER.map((s) => `${s.name} (${s.unit})`), ...RAIN.map((s) => `${s.name} rain (in per 15 min)`)]], n = Math.max(...WATER.map((s) => S.water[s.id].length));
   for (let i = 0; i < n; i++) out.push([new Date(at(S, i)).toISOString(), ...WATER.map((s) => S.water[s.id][i] ?? ""), ...RAIN.map((s) => S.rain[s.id][i] ?? "")]); return out;

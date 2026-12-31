@@ -143,6 +143,7 @@ press(); channels(); area(); key(); chips(); all();
 async function fresh(file) {
   if (file) await load("data/stations.json").then((d) => { const n = D.open(d); if (n.made > S.made) S = D.carry(S, n); }).catch(() => {});
   await D.latest(S).catch(() => {}); if (!playing) all();
+  D.lateRain(S).then(() => playing || all(), () => {});
 }
 fresh(false); let round = 0; setInterval(() => document.hidden || fresh(++round % 2 === 0), 5 * 60e3); let hid = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) hid = now(); else if (now() - hid > 5 * 60e3) fresh(true); });
 let w = innerWidth; addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; area(); chips(); trend(); show(); } });

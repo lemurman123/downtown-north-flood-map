@@ -34,13 +34,15 @@ def rises(s):
 
 def archive(now, since):
     q = [("stations", g) for g in OTHER] + [("sts", f"{since:%Y-%m-%dT%H:%MZ}"), ("ets", f"{now + pd.Timedelta(hours=1):%Y-%m-%dT%H:%MZ}"), ("what", "txt")]
+    why = ""
     for n in range(2):
         try:
             r = fetch.S.get("https://mesonet.agron.iastate.edu/cgi-bin/request/hads.py", params=q, timeout=(6, 25))
             if r.ok and r.text.startswith("station"): break
-        except Exception: pass
+            why = f"{r.status_code} {r.text[:60]!r}"
+        except Exception as e: why = type(e).__name__
         time.sleep(12)
-    else: raise RuntimeError("rain archive didn't answer")
+    else: raise RuntimeError(f"rain archive: {why}")
     d = pd.read_csv(io.StringIO(r.text)); d["t"] = pd.to_datetime(d.utc_valid); out = {}
     for g, x in d.groupby("station"):
         c = [k for k in x if k.startswith("PC") and x[k].notna().sum() > 3]
