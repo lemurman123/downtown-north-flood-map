@@ -1,0 +1,93 @@
+:root {
+  --ink: #1a1a1a; --quiet: #55605a; --enamel: #fff; --land: #dfe6da; --street: #f6f8f3; --roof: #c3ccbd; --line: #c9d1c5;
+  --w1: #a9cdf5; --w2: #4a93e6; --w3: #12509e; --creek: #3d6f93; --sign: #ffc800; --link: #0f4c92;
+  --display: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--enamel); color: var(--ink); font: 400 1rem/1.5 var(--text); }
+a { color: var(--link); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: 2.125rem; }
+h2 { font-size: 1.375rem; }
+.hint { color: var(--quiet); font-size: .875rem; line-height: 1.4; }
+.test-bar { background: var(--ink); color: #fff; padding: .5rem 1.25rem; font-size: .875rem; line-height: 1.35; display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; }
+.test-bar nav { display: flex; gap: 1.25rem; order: -1; font-weight: 600; }
+.test-bar nav a { text-decoration: none; padding-bottom: 1px; border-bottom: 2px solid transparent; }
+.test-bar nav a:hover { border-color: #fff; }
+.test-bar nav [aria-current] { border-color: var(--sign); }
+.test-bar a { color: #fff; }
+
+main { display: grid; }
+main > section:not(.map) { padding: 1.25rem; }
+main > section h2 + * { margin-top: .5rem; }
+
+.ask form { margin-top: 1rem; }
+.ask label { font-weight: 600; }
+.field { display: flex; margin: .35rem 0 .5rem; border: 2px solid var(--ink); border-radius: 4px; }
+.field:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+.field input { flex: 1; min-width: 0; border: 0; padding: .65rem .75rem; font: inherit; font-size: 1.0625rem; background: none; color: inherit; }
+.field input:focus { outline: 0; }
+.field button { border: 0; background: var(--ink); color: #fff; font: 600 1rem var(--text); padding: 0 1.1rem; cursor: pointer; }
+.problem { color: #8a1c00; }
+#answer { margin-top: 1.25rem; padding-left: .9rem; border-left: 6px solid var(--sign); }
+#answer h2 { font-size: 1.625rem; }
+
+.map { position: relative; height: min(70svh, 600px); background: var(--land); overflow: hidden; }
+.map canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.scenario { position: absolute; z-index: 2; top: .75rem; left: .75rem; max-width: calc(100% - 10.4rem); background: var(--enamel); border-radius: 4px; padding: .55rem .75rem; font-size: .9375rem; line-height: 1.35; }
+.scenario strong { display: block; font: 700 1.125rem/1.2 var(--display); }
+.scenario button { border: 0; background: none; padding: .3rem 0 0; color: var(--link); font: 600 .9375rem var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.map-tools { position: absolute; z-index: 2; left: .75rem; bottom: 3.1rem; display: grid; gap: .35rem; }
+.map-tools button, .steps-input button { width: 2.75rem; height: 2.75rem; border: 1px solid var(--ink); border-radius: 4px; background: var(--enamel); color: var(--ink); font: 700 1.25rem/1 var(--display); cursor: pointer; }
+.key { position: absolute; z-index: 2; left: .75rem; bottom: .75rem; display: flex; gap: .75rem; list-style: none; padding: .3rem .6rem; background: var(--enamel); border-radius: 4px; font-size: .8125rem; }
+.key i { display: inline-block; width: .8rem; height: .8rem; margin-right: .3rem; background: var(--c); vertical-align: -1px; }
+.gauge { position: absolute; z-index: 1; right: 0; top: 0; bottom: 0; width: 8.25rem; touch-action: none; pointer-events: none; }
+.gauge svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gauge .grab { pointer-events: all; cursor: ns-resize; }
+.gauge [data-at] { cursor: pointer; }
+.gauge svg:focus { outline: none; }
+.gauge svg:focus-visible { outline: 3px solid var(--link); outline-offset: -4px; }
+.gauge text { font-family: var(--text); font-size: 12px; font-weight: 600; fill: var(--ink); }
+.gauge .numeral { font-family: var(--display); font-weight: 700; font-size: 17px; }
+
+.steps-input { display: flex; align-items: center; gap: .6rem; }
+.steps-input span { margin-right: auto; }
+.steps-input output { min-width: 1.5rem; text-align: center; font: 700 1.375rem var(--display); }
+#door-picture { display: block; width: 100%; max-width: 27rem; margin: .75rem 0; }
+#door-picture text { font: 600 12px var(--text); fill: var(--ink); }
+
+.status { font-size: 1.0625rem; }
+.status b { font-weight: 600; }
+.warn .now { order: -1; }
+.status.alert { background: var(--sign); padding: .75rem .9rem; border-radius: 4px; }
+#chart, .plot { position: relative; margin: .75rem 0 .5rem; }
+#chart svg, .plot svg { display: block; width: 100%; overflow: visible; }
+#chart text, .plot text { font: 500 12px var(--text); fill: var(--quiet); paint-order: stroke; stroke: var(--enamel); stroke-width: 4px; stroke-linejoin: round; }
+#chart .strong, .plot .strong { fill: var(--ink); font-weight: 600; }
+#chart .tip, .plot .tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: #fff; font-size: .8125rem; line-height: 1.3; padding: .3rem .5rem; border-radius: 3px; white-space: nowrap; transform: translateX(-50%); }
+#warnings:not(:empty) { margin-top: .75rem; }
+#warnings p + p { margin-top: .25rem; }
+.ready ul { padding-left: 1.1rem; }
+.ready li + li { margin-top: .5rem; }
+.limits p { max-width: 68ch; font-size: .9375rem; }
+
+@media (min-width: 880px) {
+  .home { display: grid; grid-template-rows: auto 1fr; height: 100svh; }
+  .home main { grid-template-columns: 25.5rem 1fr; grid-auto-rows: max-content; overflow: hidden auto; }
+  .home main > section:not(.map) { grid-column: 1; padding: 1.25rem 1.75rem; }
+  .ask { padding-top: 1.75rem !important; }
+  .map { grid-column: 2; grid-row: 1 / span 20; position: sticky; top: 0; height: calc(100svh - 2.2rem); }
+  .gauge { width: 10.5rem; right: .5rem; }
+  .scenario { top: 1.25rem; left: 1.25rem; max-width: 24rem; padding: .75rem 1rem; }
+  .map-tools { left: 1.25rem; bottom: 3.75rem; }
+  .key { left: 1.25rem; bottom: 1.25rem; }
+}
+
+#door-text { margin-top: .75rem; }
+.credit { position: absolute; z-index: 2; left: 4.1rem; bottom: 3.1rem; margin: 0; padding: .1rem .4rem; background: var(--enamel); border-radius: 4px; font-size: .75rem; }
+@media (min-width: 880px) { .credit { left: 4.6rem; bottom: 3.75rem; } }

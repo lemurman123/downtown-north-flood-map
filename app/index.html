@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Will the creek reach my house? Downtown North, Palo Alto</title>
+<meta name="description" content="Test version. See which Downtown North buildings San Francisquito Creek could reach, and what the creek is doing now.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23fff'/%3E%3Cpath d='M3 1h4v2H3zM3 5h7v2H3zM3 9h4v2H3z'/%3E%3Cpath d='M0 11h16v5H0z' fill='%232c6fb5'/%3E%3C/svg%3E">
+<meta property="og:title" content="Will the creek reach my house? Downtown North, Palo Alto">
+<meta property="og:description" content="Test version. Look up a Downtown North address and see what San Francisquito Creek is doing now.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<header class="test-bar"><nav aria-label="Pages"><a href="./" aria-current="page">My address</a><a href="creek.html">Creek data</a></nav><p>Test version. In a storm, follow the City and <a href="https://alertscc.org">AlertSCC</a>, not this page.</p></header>
+<main>
+  <section class="ask" aria-labelledby="title">
+    <h1 id="title">Will the creek reach my house?</h1>
+    <form id="find" autocomplete="off">
+      <label for="address">Your Downtown North address</label>
+      <div class="field"><input id="address" list="addresses" placeholder="House number and street" enterkeyhint="search" autocomplete="off" spellcheck="false"><button>Check</button></div>
+      <datalist id="addresses"></datalist>
+      <p class="hint" id="find-note" role="status">You can also tap a building on the map. Your address stays on this device.</p>
+    </form>
+    <div id="answer" hidden aria-live="polite">
+      <h2 id="answer-title"></h2>
+      <p id="answer-text"></p>
+    </div>
+  </section>
+
+  <section class="map" aria-label="Flood map">
+    <p class="scenario" id="scenario" aria-live="polite"></p>
+    <canvas id="map" role="img" aria-label="Map of Downtown North buildings, showing where creek water would go at the chosen flow"></canvas>
+    <div class="map-tools"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button></div>
+    <ul class="key" aria-label="Water depth"><li><i style="--c:var(--w1)"></i>2 to 6 in.</li><li><i style="--c:var(--w2)"></i>6 to 12 in.</li><li><i style="--c:var(--w3)"></i>over 12 in.</li></ul>
+    <p class="credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
+    <div class="gauge" id="gauge"></div>
+  </section>
+
+  <section class="door" id="door" hidden aria-labelledby="door-title">
+    <h2 id="door-title">At your front door</h2>
+    <div class="steps-input"><span id="steps-label">Steps up to the door</span><button type="button" id="steps-less" aria-label="One step fewer">−</button><output id="steps" aria-labelledby="steps-label">?</output><button type="button" id="steps-more" aria-label="One step more">+</button></div>
+    <svg id="door-picture" viewBox="0 0 360 170" role="img" aria-labelledby="door-text"></svg>
+    <p id="door-text" aria-live="polite"></p>
+  </section>
+
+  <section class="now" aria-labelledby="now-title">
+    <h2 id="now-title">The creek now</h2>
+    <p class="status" id="status" role="status">Loading the latest creek reading.</p>
+    <div id="chart"></div>
+    <p class="hint" id="now-note"></p>
+    <p class="more"><a href="creek.html">See creek heights, projections and rain</a></p>
+    <div id="warnings"></div>
+  </section>
+
+  <section class="ready" aria-labelledby="ready-title">
+    <h2 id="ready-title">Get ready</h2>
+    <ul>
+      <li><a href="https://alertscc.org">Sign up for AlertSCC</a>, the county's emergency alerts.</li>
+      <li><a href="https://www.paloalto.gov/storms">Pick up sandbags</a> from November to March at Rinconada Park, Mitchell Park or the Palo Alto Airport.</li>
+      <li>Report a blocked storm drain: <a href="tel:+16504966974">650-496-6974</a> on weekdays from 7 a.m. to 4 p.m., or <a href="tel:+16503292413">650-329-2413</a> after hours.</li>
+      <li><a href="https://www.paloalto.gov/Departments/Public-Works/Engineering-Services/Creek-Monitor-Cam">Watch the City's creek cameras.</a></li>
+      <li>Never walk or drive through moving water. Call 911 if you are in danger.</li>
+    </ul>
+  </section>
+
+  <section class="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this leaves out</h2>
+    <p>This shows water from the creek only. Heavy rain can also flood streets and garages, and storm drains, fences and debris caught at a bridge can change where water goes. Any one building can be wrong. Depths come from a computer model checked against the City's 1998 flood map and FEMA's 100-year flood map.</p>
+    <p>This site is a test. It isn't run or checked by the City, Valley Water or any other agency.</p>
+    <p class="hint">Streets and buildings: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Addresses and lots: City of Palo Alto. Ground heights: USGS. Creek and weather: USGS, NOAA and Valley Water.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

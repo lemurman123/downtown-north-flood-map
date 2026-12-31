@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>San Francisquito Creek height, now and projected</title>
+<meta name="description" content="Test version. Live and projected height of San Francisquito Creek beside Downtown North, with rain, gauges and past floods.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23fff'/%3E%3Cpath d='M3 1h4v2H3zM3 5h7v2H3zM3 9h4v2H3z'/%3E%3Cpath d='M0 11h16v5H0z' fill='%232c6fb5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="creek.css">
+</head>
+<body class="data">
+<header class="test-bar"><nav aria-label="Pages"><a href="./">My address</a><a href="creek.html" aria-current="page">Creek data</a></nav><p>Test version. In a storm, follow the City and <a href="https://alertscc.org">AlertSCC</a>, not this page.</p></header>
+<main>
+  <section class="height" aria-labelledby="title">
+    <h1 id="title">How high is the creek?</h1>
+    <div class="pick" id="pick" role="group" aria-label="Choose a gauge"></div>
+    <p class="say" id="say" role="status">Loading the creek gauges.</p>
+    <div class="controls"><div role="group" aria-label="How far back" id="back"><button type="button" data-days="2">2 days</button><button type="button" data-days="7">7 days</button><button type="button" data-days="30">30 days</button></div><label><input type="checkbox" id="close"> Zoom in on the water</label></div>
+    <div class="plot" id="height"></div>
+    <p class="hint" id="height-note"></p>
+    <details><summary>Projected heights by hour</summary><div class="scroll"><table id="hours"></table></div></details>
+  </section>
+
+  <section class="wide" aria-labelledby="gauges-title">
+    <h2 id="gauges-title">Every gauge, from the hills to the Bay</h2>
+    <p>Each strip is one gauge, two days back and two days ahead. Follow a storm down the page as it moves down the creek.</p>
+    <div class="plot strips" id="strips"></div>
+    <p class="hint" id="strips-note"></p>
+    <details><summary>All seven gauges in a table</summary><div class="scroll"><table id="gauges"></table></div></details>
+  </section>
+
+  <section class="wide" aria-labelledby="versus-title">
+    <h2 id="versus-title">NOAA against our model</h2>
+    <p id="versus-text"></p>
+    <h3>Replay a past storm</h3>
+    <div class="controls"><label>Storm <select id="storm"></select></label><div role="group" aria-label="How long before the peak" id="before"><button type="button" data-h="24">Day before</button><button type="button" data-h="12">12 hours</button><button type="button" data-h="6">6 hours</button></div></div>
+    <div class="plot" id="versus"></div>
+    <p class="hint" id="versus-note"></p>
+    <h3>How far off, by hours ahead</h3>
+    <div class="plot" id="miss"></div>
+    <p class="hint" id="miss-note"></p>
+    <h3 id="record-title">The day before each storm</h3>
+    <p id="record-text"></p>
+    <div class="plot" id="record"></div>
+    <p class="hint" id="record-note"></p>
+  </section>
+
+  <section class="wide" aria-labelledby="rain-title">
+    <h2 id="rain-title">Rain, area by area</h2>
+    <p>Rain in the hills reaches Downtown North hours later. Inches per day.</p>
+    <div class="scroll"><table id="rain"><tbody><tr><td>Loading rain.</td></tr></tbody></table></div>
+    <p class="hint" id="rain-note"></p>
+  </section>
+
+  <section class="wide" aria-labelledby="bank-title">
+    <h2 id="bank-title">Water against the banks</h2>
+    <p id="bank-text">The creek from the side, from Alma St down to the Pope-Chaucer bridge. Heights are feet above sea level.</p>
+    <div class="plot" id="banks"></div>
+    <p class="hint">Solid line: top of the Palo Alto bank. Dashed gray line: the Menlo Park and East Palo Alto side. Banks come from 2020 laser elevation. The water line is our model, matched to the Waverley and Pope-Chaucer readings.</p>
+  </section>
+
+  <section class="wide" aria-labelledby="peaks-title">
+    <h2 id="peaks-title">Highest flow each winter since 1931</h2>
+    <div class="plot" id="peaks"></div>
+    <p class="hint">Measured by USGS at Stanford. A few winters are missing. The yellow bar is this winter so far.</p>
+  </section>
+
+  <section class="wide" aria-labelledby="get-title">
+    <h2 id="get-title">Get the data</h2>
+    <p><button type="button" class="save" id="save-gauges">Download gauge readings (CSV)</button> <button type="button" class="save" id="save-ahead">Download projections (CSV)</button></p>
+    <p class="hint">Gauges and Stanford forecast: <a href="https://water.noaa.gov/gauges/SFCC1">NOAA</a>, with readings from <a href="https://waterdata.usgs.gov/monitoring-location/USGS-11164500/">USGS</a> and the creek authority's gauges. Rain: National Weather Service. Our model turns rain in 11 parts of the watershed into creek flow, using hill gauges, radar and NOAA's rain forecast. Heights at Waverley St, Pope-Chaucer and West Bayshore are worked out from the flow at Stanford, plus <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9414523">NOAA's tide forecast</a> near the Bay. Readings are live and can be wrong.</p>
+  </section>
+</main>
+<script type="module" src="creekpage.js"></script>
+</body>
+</html>
