@@ -60,7 +60,7 @@ export function take(S, gauges, now = Date.now()) {
 const SHARED = RAIN.filter((s) => !/^\d/.test(s.id)).map((s) => s.id); let asked = 0;
 /** Rain gauges that come from Iowa State's archive: if the site's copy is old, this page asks for the missing hours itself, at most every 20 minutes. */
 export async function lateRain(S, now = Date.now()) {
-  const from = Math.max(Math.min(...SHARED.map((id) => last(S, id, "rain") || now - 24 * H)), now - 48 * H); if (now - from < 0.75 * H || now - asked < H / 3) return; asked = now;
+  const newest = Math.max(...SHARED.map((id) => last(S, id, "rain") || 0)), from = Math.max(newest - 3 * H, now - 8 * 24 * H); if (now - newest < 0.75 * H || now - asked < H / 3) return; asked = now; // 3 h back, since some gauges report hourly
   const iso = (t) => new Date(t).toISOString().slice(0, 16) + "Z", q = new URLSearchParams([...SHARED.map((g) => ["stations", g]), ["sts", iso(from - 2 * H)], ["ets", iso(now + H)], ["what", "txt"]]);
   const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/hads.py?${q}`, { signal: AbortSignal.timeout(25000), referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(r.status); addRain(S, await r.text());
 }
